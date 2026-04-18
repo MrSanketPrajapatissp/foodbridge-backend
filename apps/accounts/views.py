@@ -37,7 +37,8 @@ class RegisterView(views.APIView):
             user=user,
             name=data['org_name'],
             org_type=data['org_type'],
-            address=data['address'],
+            address=data.get('address', ''),
+            city=data.get('city', ''),
             location=location,
             verification_status=Organization.VerificationStatus.VERIFIED if user.is_donor() else Organization.VerificationStatus.PENDING
         )
@@ -59,11 +60,14 @@ class LoginView(views.APIView):
         user = authenticate(username=username, password=password)
         if user:
             refresh = RefreshToken.for_user(user)
-            return Response({
+            response_data = {
                 'refresh': str(refresh),
                 'access': str(refresh.access_token),
-                'user_type': user.user_type
-            })
+                'user': UserSerializer(user).data,
+            }
+            if hasattr(user, 'organization'):
+                response_data['organization'] = OrganizationSerializer(user.organization).data
+            return Response(response_data)
         return Response({'detail': 'Invalid credentials'}, status=status.HTTP_401_UNAUTHORIZED)
 
 class ProfileView(views.APIView):

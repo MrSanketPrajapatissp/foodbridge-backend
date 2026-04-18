@@ -18,6 +18,7 @@ class OrganizationSerializer(serializers.ModelSerializer):
         fields = (
             'id', 'name', 'description', 'org_type', 'address', 'city',
             'verification_status', 'reliability_score', 'strike_count',
+            'cooldown_until', 'total_donations_given', 'total_pickups_completed',
             'latitude', 'longitude', 'location_coordinates'
         )
         read_only_fields = ('id', 'verification_status', 'reliability_score', 'strike_count')
@@ -33,10 +34,11 @@ class RegisterSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
     phone = serializers.CharField()
     user_type = serializers.ChoiceField(choices=User.UserType.choices)
-    
+
     org_name = serializers.CharField()
     org_type = serializers.ChoiceField(choices=Organization.OrgType.choices)
-    address = serializers.CharField()
+    address = serializers.CharField(required=False, default='')
+    city = serializers.CharField(required=False, default='')
     latitude = serializers.FloatField(required=False)
     longitude = serializers.FloatField(required=False)
 
